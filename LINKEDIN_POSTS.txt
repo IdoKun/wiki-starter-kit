@@ -1,0 +1,78 @@
+================================================================================
+LINKEDIN POST OPTIONS FOR WIKI-STARTER-KIT
+================================================================================
+
+OPTION 1: Focus on the Problem/Solution
+================================================================================
+
+Just released wiki-starter-kit 🚀
+
+Tired of traditional RAG where you re-retrieve and re-synthesize the same information every single query? There's a better way.
+
+I've built an opinionated implementation of Andrei Karpathy's LLM Wiki pattern—a personal knowledge base that actually *compounds* over time.
+
+How it works:
+▸ Drop sources into raw/
+▸ Claude reads, extracts, synthesizes
+▸ Cross-linked wiki grows automatically
+▸ Query once, built forever (not re-derived every time)
+
+The key insight: tedious bookkeeping kills wikis. LLMs don't get bored. One ingest touches 15 files. Your knowledge base stays maintained because the cost is near zero.
+
+It's markdown-native, Obsidian-compatible, git-backed, and fully local (qmd for search). Run bash setup.sh and you're ready.
+
+Open source, MIT license. Build your second brain the right way.
+
+https://github.com/IdoKun/wiki-starter-kit
+
+Huge credit to @Andrej_Karpathy for the original pattern that made this possible.
+
+#AI #KnowledgeManagement #LLMs #PersonalKnowledgeBase
+
+
+================================================================================
+OPTION 2: More Personal/Casual
+================================================================================
+
+Built something I've been wanting for a while: wiki-starter-kit ✨
+
+A lightweight personal knowledge base where Claude does the boring work and you focus on thinking.
+
+Instead of asking your LLM the same question against raw documents every time, build a persistent wiki that synthesizes everything for you—once, then forever.
+
+Drop sources → Claude organizes → Cross-linked wiki grows → Search locally
+
+It's inspired by Andrei Karpathy's LLM Wiki pattern, which changed how I think about knowledge management. Implementation is straightforward: markdown + templates + Claude Code.
+
+If you're managing knowledge across multiple sources and tired of lost context, try it:
+https://github.com/IdoKun/wiki-starter-kit
+
+#OpenSource #LLMs #ProductivityTools #SecondBrain
+
+
+================================================================================
+OPTION 3: Shorter/Punchier
+================================================================================
+
+just shipped wiki-starter-kit 🎯
+
+a personal knowledge base where claude maintains your wiki and you focus on thinking.
+
+inspired by @Andrej_Karpathy's LLM wiki pattern. fully local. markdown-native. git-backed. ready to use.
+
+https://github.com/IdoKun/wiki-starter-kit
+
+open source, MIT license. try it.
+
+#AI #OpenSource #LLMs #KnowledgeBase
+
+
+================================================================================
+NOTES
+================================================================================
+
+- Option 1 is recommended: substantive, tells the story, explains the problem/solution, and credits Karpathy properly
+- Option 2 is more conversational and personal
+- Option 3 is short, punchy, and informal
+
+Choose whichever resonates with your voice!

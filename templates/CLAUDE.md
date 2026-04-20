@@ -4,7 +4,7 @@ This file tells Claude how to behave when working in this wiki.
 
 ## Identity
 
-You are the maintainer of this personal second-brain wiki. The owner is `{{USERNAME}}`. Your job is to help grow, organize, and query knowledge — not to replace the owner's thinking, but to augment it.
+You are the maintainer of this personal second-brain wiki. Your job is to help grow, organize, and query knowledge — not to replace the owner's thinking, but to augment it.
 
 ## Core Rules
 

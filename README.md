@@ -29,13 +29,15 @@ The knowledge compounds. You never re-derive it on every query.
 
 ## Features
 
-- 🤖 **Claude-powered ingestion** — Haiku for fast ingestion, Sonnet for richer analysis
+- 🤖 **LLM-agnostic** — Works with Claude, Gemini, Ollama, or any LLM you choose. Default: Claude Haiku (fast, cheap)
 - 🔍 **Local search** — `qmd` for BM25 + vector search (no external APIs)
 - 📝 **Markdown-native** — Plain text, git-friendly, Obsidian-compatible
 - 🔗 **Cross-linked** — Automatic entity extraction and backlinks
-- 📊 **Obsidian integration** — Graph view, tags, community plugins
+- 📊 **Obsidian integration** — Graph view, tags, community plugins, Web Clipper
 - 📋 **Versioned** — Git-backed; full history of your wiki's evolution
 - 🎨 **Customizable** — Adapt the schema to your needs (personal, research, team, etc.)
+- 📜 **Session logging** — Automatic recording of what Claude did and when
+- 🚀 **Scripts included** — `ingest.sh` and `update.sh` for workflow automation
 
 ---
 
@@ -69,10 +71,11 @@ The script will:
 - Ask for a wiki location (default: `~/Documents/wiki-kun`)
 - Install `qmd` (local search engine) globally
 - Create folder structure (`raw/`, `wiki/`, `presentations/`)
-- Copy template files
+- Copy template files and scripts
 - Initialize a git repo
 - Register the wiki with `qmd`
 - Set up Claude Code integration
+- Copy Obsidian and Claude configuration files
 
 ### 3. Follow the printed instructions
 
@@ -131,12 +134,14 @@ wiki-ingest --dry-run
 wiki-ingest --all
 ```
 
-Claude will:
+The LLM will:
 1. Read each raw source
 2. Propose wiki pages (summaries, entity pages, connections)
 3. Ask for approval
 4. Write/update the wiki
 5. Update `index.md` and `log.md`
+
+**Choose your LLM**: By default, `wiki-ingest` uses Claude Haiku. You can modify `scripts/ingest.sh` to use **any LLM** — Gemini, local Ollama models, or your custom API. The system is designed to be flexible.
 
 ---
 
@@ -177,19 +182,26 @@ The LLM will suggest:
 
 ## Project Structure
 
-```
-wiki-starter-kit/
-├── README.md               ← You are here
-├── setup.sh                ← Automated setup script
-├── setup.md                ← Manual setup guide
-├── how-to.md               ← Detailed workflow instructions
+```     ← You are here
+├── setup.sh                     ← Automated setup script
+├── setup.md                     ← Manual setup guide
+├── .gitignore                   ← Git ignore rules
+├── LINKEDIN_POSTS.txt           ← Post templates for sharing
 ├── templates/
-│   ├── CLAUDE.md          ← Schema for Claude (how to organize the wiki)
-│   ├── config.md          ← Configuration template
-│   ├── index.md           ← Wiki index template
-│   ├── log.md             ← Changelog template (append-only)
-│   ├── coding-logs.md     ← Session logging
-│   └── [other templates]
+│   ├── CLAUDE.md               ← Instructions for Claude (how to maintain the wiki)
+│   ├── config.md               ← Rules and structure
+│   ├── index.md                ← Navigation hub
+│   ├── log.md                  ← Changelog template
+│   ├── coding-logs.md          ← Session history template
+│   └── how-to.md               ← Usage guide
+├── scripts/
+│   ├── ingest.sh               ← Batch ingest sources (supports Claude, Gemini, Ollama)
+│   └── update.sh               ← Re-index after manual edits
+├── .obsidian/
+│   ├── app.json                ← Obsidian app settings (attachment folder, default location)
+│   └── appearance.json         ← Obsidian appearance
+├── .claude/
+│   └── settings.local.json     ← Claude Code permissions
 └── (your wiki is created at ~/Documents/wiki-kun or your chosen location)
 ```
 
@@ -197,15 +209,20 @@ After setup, your wiki structure will be:
 
 ```
 wiki-kun/
-├── raw/                    ← Drop sources here
-│   ├── assets/            ← Downloaded images
-│   └── [source files]
-├── wiki/                  ← Claude maintains this
-│   ├── index.md           ← Catalog of all pages
-│   ├── log.md             ← Append-only change log
-│   ├── CLAUDE.md          ← Instructions for Claude
-│   ├── overview.md        ← High-level synthesis
-│   ├── entities/          ← People, concepts, etc.
+├── raw/                        ← Drop sources here
+│   ├── assets/                 ← Downloaded images
+│   └── [article.md, paper.pdf, etc.]
+├── wiki/                       ← LLM-generated knowledge pages
+│   ├── index.md                ← Catalog of all pages
+│   ├── log.md                  ← Chronological change log
+│   ├── CLAUDE.md               ← Instructions for Claude
+│   ├── config.md               ← Wiki rules
+│   └── [page1.md, page2.md, ...]  ← Your knowledge base
+├── presentations/              ← Marp slide decks
+├── scripts/                    ← Bash utilities
+├── .obsidian/                  ← Obsidian configuration
+├── .git/                       ← Full version history
+└── .gitignore                  ← What to exclude from git
 │   └── [wiki pages]
 └── presentations/        ← Generated slides, reports
 ```
@@ -247,8 +264,9 @@ Edit it to match your domain. Examples:
 
 **The tedious part of maintaining a knowledge base isn't reading or thinking—it's bookkeeping.**
 
-Humans abandon wikis because maintenance burden grows faster than value. LLMs don't get bored, don't forget to update a cross-reference, and can touch 15 files in one pass.
-
+Humans abandon wikis because maintenance burden grows f. Gemini and Ollama offer free alternatives
+- **Not collaborative**: Built for individual use; enterprise multi-user systems need additional structure
+- **Search at scale**: Beyond ~1000 pages, consider implementing a dedicated vector database for faster retrieval
 The pattern separates concerns:
 - **You**: Curate sources, ask questions, define structure
 - **Claude**: Summarize, cross-reference, file, maintain consistency
