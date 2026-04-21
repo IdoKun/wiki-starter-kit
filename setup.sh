@@ -47,7 +47,7 @@ fi
 
 # ── Create directory structure ─────────────────────────────────────────────────
 step "Creating wiki structure"
-mkdir -p "$WIKI"/{raw/assets,wiki,presentations}
+mkdir -p "$WIKI"/{raw/assets,wiki,presentations,scripts}
 ok "Directories created"
 
 # ── Copy templates ─────────────────────────────────────────────────────────────
@@ -65,6 +65,33 @@ for tpl in "$TEMPLATES"/*.md; do
     ok "Created $fname"
   fi
 done
+
+# ── Copy scripts ───────────────────────────────────────────────────────────────
+step "Copying scripts"
+if [[ -d "$SCRIPT_DIR/scripts" ]]; then
+  for script in "$SCRIPT_DIR/scripts"/*.sh; do
+    fname="$(basename "$script")"
+    dest="$WIKI/scripts/$fname"
+    if [[ -f "$dest" ]]; then
+      warn "$fname already exists — skipping"
+    else
+      cp "$script" "$dest"
+      chmod +x "$dest"
+      ok "Created $fname"
+    fi
+  done
+fi
+
+# ── Copy .obsidian and .claude configs ──────────────────────────────────────────
+step "Copying configuration directories"
+if [[ -d "$SCRIPT_DIR/.obsidian" ]]; then
+  cp -r "$SCRIPT_DIR/.obsidian" "$WIKI/"
+  ok "Obsidian config copied"
+fi
+if [[ -d "$SCRIPT_DIR/.claude" ]]; then
+  cp -r "$SCRIPT_DIR/.claude" "$WIKI/"
+  ok "Claude Code config copied"
+fi
 
 # ── Git init ───────────────────────────────────────────────────────────────────
 step "Initialising git repo"
@@ -86,10 +113,98 @@ else
 
 # Obsidian trash
 .trash/
+
+# Environment variables (store API keys locally, don't commit)
+.env
+.env.local
 EOF
   git -C "$WIKI" add .
   git -C "$WIKI" commit -q -m "Initial wiki-kun setup"
   ok "Git repo initialised"
+fi
+
+# ── LLM Choice ─────────────────────────────────────────────────────────────────
+step "Choosing LLM for ingestion"
+echo ""
+echo "  Which LLM would you like to use for wiki ingestion?"
+echo ""
+echo "  1) Claude (Anthropic)  — Recommended, most capable"
+echo "  2) Gemini (Google)     — Free tier available"
+echo "  3) Ollama (Local)      — 100% private, free"
+echo "  4) Skip for now        — Configure later"
+echo ""
+read -rp "Choose 1-4 [1]: " LLM_CHOICE
+LLM_CHOICE="${LLM_CHOICE:-1}"
+
+case "$LLM_CHOICE" in
+  1)
+    step "Claude API setup"
+    echo "Get your API key from: https://console.anthropic.com/api/keys"
+    echo ""
+    read -rsp "Enter your Anthropic API key (hidden): " ANTHROPIC_API_KEY
+    echo ""
+    
+    read -rp "Default model (haiku/sonnet) [haiku]: " DEFAULT_MODEL
+    DEFAULT_MODEL="${DEFAULT_MODEL:-haiku}"
+    
+    ENV_CONTENT="export ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY\""
+    ENV_CONTENT="${ENV_CONTENT}"$'\n'"export LLM_MODEL=\"$DEFAULT_MODEL\""
+    ENV_COMMENT="Claude (Anthropic) — using $DEFAULT_MODEL model"
+    ok "Claude configured"
+    ;;
+  2)
+    step "Gemini API setup"
+    echo "Get your API key from: https://aistudio.google.com/app/apikey"
+    echo ""
+    read -rsp "Enter your Google API key (hidden): " GOOGLE_API_KEY
+    echo ""
+    
+    ENV_CONTENT="export GOOGLE_API_KEY=\"$GOOGLE_API_KEY\""
+    ENV_COMMENT="Gemini (Google)"
+    ok "Gemini configured"
+    ;;
+  3)
+    step "Ollama setup"
+    echo "Make sure Ollama is running: ollama serve"
+    echo ""
+    read -rp "Ollama base URL [http://localhost:11434]: " OLLAMA_URL
+    OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
+    
+    read -rp "Model name (mistral/llama2/etc) [mistral]: " OLLAMA_MODEL
+    OLLAMA_MODEL="${OLLAMA_MODEL:-mistral}"
+    
+    ENV_CONTENT="export OLLAMA_BASE_URL=\"$OLLAMA_URL\""
+    ENV_CONTENT="${ENV_CONTENT}"$'\n'"export OLLAMA_MODEL=\"$OLLAMA_MODEL\""
+    ENV_COMMENT="Ollama (local) — $OLLAMA_MODEL model"
+    ok "Ollama configured"
+    ;;
+  *)
+    warn "Skipping LLM setup — configure manually later"
+    ENV_CONTENT=""
+    ENV_COMMENT="Not configured during setup"
+    ;;
+esac
+
+# ── Store API keys in .env ─────────────────────────────────────────────────────
+step "Creating .env file"
+if [[ -n "$ENV_CONTENT" ]]; then
+  ENV_FILE="$WIKI/.env"
+  cat > "$ENV_FILE" << EOF
+# Wiki-Kun Environment Variables
+# DO NOT commit this file (it's in .gitignore)
+# Source this before running: source .env
+
+# LLM Configuration: $ENV_COMMENT
+$ENV_CONTENT
+
+# Optional: qmd embedding model
+# export QMD_MODEL="nomic-embed-text"
+EOF
+  ok ".env created at $WIKI/.env"
+  warn "Add this to your shell profile to auto-load:"
+  echo "    cd $WIKI && source .env"
+else
+  warn ".env not created (no LLM selected)"
 fi
 
 # ── Register qmd collection ────────────────────────────────────────────────────
@@ -199,25 +314,30 @@ echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━
 echo ""
 echo "  Wiki: $WIKI"
 echo ""
-echo -e "${YELLOW}Manual steps remaining:${NC}"
+echo -e "${GREEN}Next steps:${NC}"
 echo ""
-echo "  1. Open Obsidian → 'Open folder as vault' → $WIKI"
-echo "     Settings → Files and links:"
-echo "       New link format        →  Relative path to file"
-echo "       Use [[Wikilinks]]      →  OFF"
-echo "       Default new notes      →  raw/"
-echo "       Attachment folder      →  raw/assets"
-echo "     Hotkeys → bind 'Download attachments for current file' → Ctrl+Shift+D"
+echo "  1. Load your environment:"
+echo "     cd $WIKI"
+echo "     source .env"
 echo ""
-echo "  2. Install Obsidian plugins:"
-echo "       • Obsidian Web Clipper  (browser extension — obsidian.md/clipper)"
-echo "       • Dataview              (Community Plugins)"
-echo "       • Marp Slides           (Community Plugins, optional)"
+echo "  2. Configure Obsidian:"
+echo "     • Open Obsidian → 'Open folder as vault' → $WIKI"
+echo "     • Settings → Files and links:"
+echo "       - New link format        →  Relative path to file"
+echo "       - Use [[Wikilinks]]      →  OFF"
+echo "       - Default new notes      →  raw/"
+echo "       - Attachment folder      →  raw/assets"
+echo "     • Hotkeys → bind 'Download attachments for current file' → Ctrl+Shift+D"
 echo ""
-echo "  3. (Optional) Download local embedding models for semantic search:"
-echo "       qmd model list"
-echo "       qmd model download <model>"
-echo "       qmd embed"
+echo "  3. Install Obsidian plugins:"
+echo "     • Obsidian Web Clipper  (browser extension — obsidian.md/clipper)"
+echo "     • Dataview              (Community Plugins)"
+echo "     • Marp Slides           (Community Plugins, optional)"
 echo ""
-echo "  See how-to.md for the full usage guide."
+echo "  4. Add your first source (drop into $WIKI/raw/)"
+echo ""
+echo "  5. Ingest it:"
+echo "     wiki-ingest"
+echo ""
+echo "  See setup.md and how-to.md for more details."
 echo ""
